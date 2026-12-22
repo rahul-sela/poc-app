@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GCP + MySQL POC Task Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div>
+        <span class="eyebrow">GCP + MySQL Proof of Concept</span>
+        <h1>Task Tracker &amp; DB Diagnostics</h1>
+      </div>
+      <div class="scenario-pill">{{ diag.scenario_label }}</div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-list" role="status">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section class="card diag-card">
+      <div class="card-header">
+        <h2>Live Connectivity &amp; Deployment Topology</h2>
+        {% if diag.connected %}
+          <span class="badge badge-ok">CONNECTED &middot; {{ diag.latency_ms }} ms</span>
+        {% else %}
+          <span class="badge badge-err">DISCONNECTED</span>
+        {% endif %}
+      </div>
+
+      <div class="diag-grid">
+        <div class="diag-item">
+          <span class="label">App VM Hostname</span>
+          <span class="value mono">{{ diag.app_hostname }}</span>
+        </div>
+        <div class="diag-item">
+          <span class="label">Configured DB Target</span>
+          <span class="value mono">{{ diag.db_host }}:{{ diag.db_port }}</span>
+        </div>
+        <div class="diag-item">
+          <span class="label">Database / User</span>
+          <span class="value mono">{{ diag.db_name }} &middot; {{ diag.db_user }}</span>
+        </div>
+        <div class="diag-item">
+          <span class="label">MySQL @@hostname</span>
+          <span class="value mono">{{ diag.mysql_hostname if diag.connected else '—' }}</span>
+        </div>
+        <div class="diag-item">
+          <span class="label">MySQL Version</span>
+          <span class="value mono">{{ diag.mysql_version if diag.connected else '—' }}</span>
+        </div>
+        <div class="diag-item">
+          <span class="label">SSL / TLS Cipher</span>
+          <span class="value mono">{{ diag.ssl_cipher if diag.connected else '—' }}</span>
+        </div>
+      </div>
+
+      {% if diag.connected %}
+        <div class="topology-note">
+          {% if diag.app_hostname == diag.mysql_hostname %}
+            <strong>Colocated topology detected:</strong> App and MySQL report the same hostname (<code>{{ diag.app_hostname }}</code>).
+          {% else %}
+            <strong>Separated topology detected:</strong> App runs on <code>{{ diag.app_hostname }}</code> while MySQL responds from <code>{{ diag.mysql_hostname }}</code>.
+          {% endif %}
+          <span class="muted">Authenticated as <code>{{ diag.current_user }}</code> &middot; Server time: <code>{{ diag.server_time }}</code></span>
+        </div>
+      {% else %}
+        <div class="error-box">
+          <strong>Database Connection Error:</strong> {{ diag.error }}
+          {% if diag.hint %}
+            <p class="hint"><strong>Troubleshooting hint:</strong> {{ diag.hint }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if table_error %}
+        <div class="error-box" style="margin-top: 12px;">
+          <strong>Schema / Query Error:</strong> {{ table_error.message }}
+          {% if table_error.hint %}
+            <p class="hint"><strong>Hint:</strong> {{ table_error.hint }}</p>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
+
+    <section class="stats-row">
+      <div class="stat-card">
+        <span class="stat-num">{{ counts.total }}</span>
+        <span class="stat-label">Total Tasks</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">{{ counts.pending }}</span>
+        <span class="stat-label">Pending</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">{{ counts.in_progress }}</span>
+        <span class="stat-label">In Progress</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-num">{{ counts.done }}</span>
+        <span class="stat-label">Done</span>
+      </div>
+    </section>
+
+    <div class="content-grid">
+      <section class="card">
+        <div class="card-header">
+          <h2>Add New Task</h2>
+        </div>
+        <form method="post" action="{{ url_for('create_task_form') }}" class="task-form">
+          <div class="field">
+            <label for="title">Title <span class="req">*</span></label>
+            <input id="title" name="title" type="text" maxlength="120" required placeholder="e.g., Verify firewall rule for port 3306">
+          </div>
+          <div class="field">
+            <label for="description">Description</label>
+            <textarea id="description" name="description" rows="3" maxlength="2000" placeholder="Optional notes or verification details"></textarea>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="status">Status</label>
+              <select id="status" name="status">
+                {% for st in statuses %}
+                  <option value="{{ st }}">{{ st.replace('_', ' ').title() }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field">
+              <label for="priority">Priority</label>
+              <select id="priority" name="priority">
+                {% for pr in priorities %}
+                  <option value="{{ pr }}" {% if pr == 'medium' %}selected{% endif %}>{{ pr.title() }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" {% if not diag.connected or table_error %}disabled{% endif %}>
+            Save Task to MySQL
+          </button>
+        </form>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Tasks Stored in MySQL</h2>
+          <nav class="filters" aria-label="Filter tasks by status">
+            <a href="{{ url_for('index') }}" class="filter-link {% if active_filter == 'all' %}active{% endif %}">All</a>
+            {% for st in statuses %}
+              <a href="{{ url_for('index', status=st) }}" class="filter-link {% if active_filter == st %}active{% endif %}">
+                {{ st.replace('_', ' ').title() }}
+              </a>
+            {% endfor %}
+          </nav>
+        </div>
+
+        {% if not diag.connected or table_error %}
+          <p class="empty-state">Fix the database issue above and reload this page to view or edit tasks.</p>
+        {% elif not tasks %}
+          <p class="empty-state">No tasks match this filter yet. Add one using the form or <code>POST /api/tasks</code>.</p>
+        {% else %}
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Task</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Source Host</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for task in tasks %}
+                  <tr>
+                    <td class="mono">#{{ task.id }}</td>
+                    <td>
+                      <div class="task-title">{{ task.title }}</div>
+                      {% if task.description %}
+                        <div class="task-desc">{{ task.description }}</div>
+                      {% endif %}
+                      <div class="task-meta">Created {{ task.created_at }}</div>
+                    </td>
+                    <td>
+                      <span class="pill prio-{{ task.priority }}">{{ task.priority }}</span>
+                    </td>
+                    <td>
+                      <form method="post" action="{{ url_for('update_task_status_form', task_id=task.id) }}" class="inline-form">
+                        <select name="status" aria-label="Status for task {{ task.id }}">
+                          {% for st in statuses %}
+                            <option value="{{ st }}" {% if task.status == st %}selected{% endif %}>
+                              {{ st.replace('_', ' ').title() }}
+                            </option>
+                          {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-small">Update</button>
+                      </form>
+                    </td>
+                    <td class="mono small-cell">{{ task.source_host or '—' }}</td>
+                    <td>
+                      <form method="post" action="{{ url_for('delete_task_form', task_id=task.id) }}">
+                        <button type="submit" class="btn btn-danger btn-small">Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% endif %}
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>API endpoints: <code>GET /health</code> &middot; <code>GET /api/info</code> &middot; <code>GET/POST /api/tasks</code> &middot; <code>PATCH/DELETE /api/tasks/&lt;id&gt;</code></span>
+      <span>Python {{ diag.python_version }} &middot; {{ diag.platform }}</span>
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,1175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>GCP + MySQL POC — Intern Assignment Brief</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 12mm 13mm 13mm 13mm;
+      @top-left {
+        content: "GCP + MySQL POC  ·  Intern Assignment Brief";
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 7.2pt;
+        color: #64748b;
+        letter-spacing: 0.03em;
+      }
+      @top-right {
+        content: "Flask + PyMySQL  ·  MySQL 8.0 / Cloud SQL";
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 7.2pt;
+        color: #64748b;
+      }
+      @bottom-left {
+        content: "Never commit .env, passwords, or certificates to Git";
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 7pt;
+        color: #94a3b8;
+      }
+      @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        font-size: 7.2pt;
+        font-weight: 600;
+        color: #475569;
+      }
+    }
+
+    @page :first {
+      margin: 0;
+      @top-left { content: none; }
+      @top-right { content: none; }
+      @bottom-left { content: none; }
+      @bottom-right { content: none; }
+    }
+
+    :root {
+      --navy: #0f2942;
+      --blue: #1a73e8;
+      --blue-soft: #eef4ff;
+      --sky: #0284c7;
+      --teal: #0d9488;
+      --teal-soft: #ecfdf5;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --slate: #1e293b;
+      --border: #d8e1ec;
+      --bg-code: #0f172a;
+      --fg-code: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 7.8pt;
+      line-height: 1.37;
+      color: var(--slate);
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ---- Cover ---- */
+    .cover-page {
+      width: 210mm;
+      height: 296mm;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      page-break-after: always;
+      overflow: hidden;
+    }
+
+    .cover-hero {
+      background: linear-gradient(135deg, #0b1f33 0%, #0f2942 58%, #154c79 100%);
+      color: #ffffff;
+      padding: 16mm 14mm 11mm 14mm;
+      border-bottom: 4px solid var(--blue);
+    }
+
+    .cover-tag {
+      display: inline-block;
+      background: rgba(26, 115, 232, 0.30);
+      border: 1px solid rgba(147, 197, 253, 0.55);
+      color: #dbeafe;
+      font-size: 6.9pt;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 7mm;
+    }
+
+    .cover-hero h1 {
+      margin: 0 0 3.2mm 0;
+      font-size: 25pt;
+      line-height: 1.12;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .cover-hero .subtitle {
+      margin: 0;
+      font-size: 9.8pt;
+      line-height: 1.44;
+      color: #cbd5e1;
+      max-width: 166mm;
+    }
+
+    .cover-meta {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 3mm;
+      margin-top: 8mm;
+      padding-top: 4mm;
+      border-top: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .cover-meta .k {
+      display: block;
+      font-size: 6.3pt;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #93c5fd;
+      margin-bottom: 0.8mm;
+    }
+    .cover-meta .v {
+      font-size: 8.2pt;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .cover-body {
+      padding: 7mm 14mm 6mm 14mm;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4mm;
+    }
+
+    .eyebrow {
+      font-size: 6.9pt;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 1.5mm;
+    }
+
+    .scenario-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3.5mm;
+    }
+
+    .sc-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--blue);
+      border-radius: 6px;
+      padding: 3.4mm 3.5mm;
+      background: #f8fafc;
+    }
+    .sc-card.s2 { border-top-color: var(--sky); }
+    .sc-card.s3 { border-top-color: var(--teal); }
+    .sc-num {
+      font-size: 6.4pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--blue);
+      margin-bottom: 1mm;
+    }
+    .sc-card.s2 .sc-num { color: var(--sky); }
+    .sc-card.s3 .sc-num { color: var(--teal); }
+    .sc-card h3 { margin: 0 0 1.2mm 0; font-size: 9.8pt; color: var(--navy); }
+    .sc-card p  { margin: 0; font-size: 7.45pt; color: #475569; line-height: 1.37; }
+
+    .cover-note {
+      background: var(--blue-soft);
+      border: 1px solid #c7dcff;
+      border-left: 4px solid var(--blue);
+      border-radius: 5px;
+      padding: 3.2mm 4mm;
+      font-size: 7.7pt;
+      color: #1e3a5f;
+      line-height: 1.42;
+    }
+
+    .toc-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5mm 6mm;
+      font-size: 7.55pt;
+      border-top: 1px solid var(--border);
+      padding-top: 2.6mm;
+    }
+    .toc-row div {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px dotted #cbd5e1;
+      padding: 0.7mm 0;
+    }
+    .toc-row .sec { font-weight: 600; color: var(--navy); }
+    .toc-row .pg  { color: #64748b; font-weight: 600; }
+
+    .cover-footer {
+      background: #f1f5f9;
+      border-top: 1px solid var(--border);
+      padding: 3.2mm 14mm;
+      display: flex;
+      justify-content: space-between;
+      font-size: 7pt;
+      color: #475569;
+    }
+
+    /* ---- Section layout ---- */
+    .page-break { page-break-before: always; }
+
+    .chapter-banner {
+      background: linear-gradient(90deg, #0f2942 0%, #16426c 100%);
+      color: #ffffff;
+      border-left: 4.5px solid var(--blue);
+      border-radius: 5px;
+      padding: 3mm 4.2mm;
+      margin: 0 0 3.4mm 0;
+      break-after: avoid;
+    }
+    .chapter-banner.sky  { border-left-color: #38bdf8; }
+    .chapter-banner.teal { border-left-color: #14b8a6; }
+    .chapter-banner .ch-kicker {
+      font-size: 6.3pt;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      margin-bottom: 0.5mm;
+    }
+    .chapter-banner h2 { margin: 0; font-size: 13pt; font-weight: 800; letter-spacing: -0.01em; }
+    .chapter-banner .ch-sub { margin: 0.6mm 0 0 0; font-size: 7.5pt; color: #cbd5e1; }
+
+    h3.subhead {
+      margin: 3.6mm 0 1.5mm 0;
+      font-size: 9.3pt;
+      font-weight: 700;
+      color: var(--navy);
+      border-bottom: 1.3px solid #e2e8f0;
+      padding-bottom: 0.7mm;
+      break-after: avoid;
+    }
+
+    p { margin: 0 0 1.9mm 0; }
+    ul, ol { margin: 0 0 2.1mm 0; padding-left: 4.6mm; }
+    li { margin-bottom: 0.85mm; }
+
+    /* ---- Tables ---- */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.3mm 0 2.4mm 0;
+      font-size: 7.2pt;
+      line-height: 1.3;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 1.4mm 2mm;
+      text-align: left;
+      vertical-align: top;
+    }
+    thead th {
+      background: #0f2942;
+      color: #fff;
+      font-weight: 700;
+      font-size: 6.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tbody tr:nth-child(even) td { background: #f8fafc; }
+    table.compact td, table.compact th { padding: 1.2mm 1.8mm; font-size: 6.95pt; }
+
+    /* ---- Code ---- */
+    pre {
+      background: var(--bg-code);
+      color: var(--fg-code);
+      border-radius: 4px;
+      padding: 2.1mm 2.8mm;
+      margin: 1mm 0 2.1mm 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 6.35pt;
+      line-height: 1.34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid #1e293b;
+      break-inside: avoid;
+    }
+    pre .cmt { color: #94a3b8; font-style: italic; }
+    pre .kw  { color: #7dd3fc; font-weight: 600; }
+    pre .str { color: #86efac; }
+
+    .code-label {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 5.9pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #1e40af;
+      background: #dbeafe;
+      padding: 1px 5px;
+      border-radius: 3px 3px 0 0;
+      margin-top: 1mm;
+      margin-bottom: -1mm;
+      position: relative;
+      z-index: 1;
+      break-after: avoid;
+    }
+    .code-label.gcp { background: #dcfce7; color: #166534; }
+    .code-label.env { background: #f3e8ff; color: #6b21a8; }
+
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.89em;
+      background: #eef2f6;
+      color: var(--navy);
+      padding: 0.4px 3px;
+      border-radius: 3px;
+    }
+
+    /* ---- Callouts ---- */
+    .callout {
+      border-radius: 4px;
+      padding: 2.1mm 3.1mm;
+      margin: 2mm 0 2.4mm 0;
+      font-size: 7.3pt;
+      line-height: 1.36;
+      border-left: 3.5px solid var(--blue);
+      background: var(--blue-soft);
+      break-inside: avoid;
+    }
+    .callout strong.ctitle {
+      text-transform: uppercase;
+      font-size: 6.5pt;
+      letter-spacing: 0.06em;
+      margin-right: 1.2mm;
+      color: #1d4ed8;
+    }
+    .callout.teal { background: var(--teal-soft); border-left-color: var(--teal); }
+    .callout.teal strong.ctitle { color: #0f766e; }
+    .callout.warn { background: var(--amber-soft); border-left-color: #d97706; }
+    .callout.warn strong.ctitle { color: var(--amber); }
+    .callout.danger { background: var(--red-soft); border-left-color: var(--red); }
+    .callout.danger strong.ctitle { color: var(--red); }
+
+    /* ---- Diagrams & Cards ---- */
+    .diagram-box {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 5px;
+      padding: 2.4mm 2.8mm 1.8mm 2.8mm;
+      margin: 1.6mm 0 2.8mm 0;
+      break-inside: avoid;
+    }
+    .diagram-caption {
+      font-size: 6.9pt;
+      color: #64748b;
+      text-align: center;
+      margin-top: 1.2mm;
+      font-style: italic;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.6mm;
+      align-items: start;
+    }
+
+    .req-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3.2mm;
+      margin: 2mm 0 2.6mm 0;
+      break-inside: avoid;
+    }
+    .req-box {
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 2.6mm 3.2mm;
+      background: #ffffff;
+      font-size: 7.4pt;
+    }
+    .req-box h4 {
+      margin: 0 0 1.4mm 0;
+      font-size: 7.2pt;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--navy);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.8mm;
+    }
+    .req-box ul { margin: 0; padding-left: 3.8mm; }
+    .req-box li { margin-bottom: 0.8mm; }
+
+    .check {
+      display: inline-block;
+      width: 2.9mm;
+      height: 2.9mm;
+      border: 1.15px solid #475569;
+      border-radius: 2px;
+      margin-right: 1.1mm;
+      vertical-align: -0.35mm;
+      background: #fff;
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      border-radius: 5px;
+      padding: 2.5mm 3.4mm;
+      margin-top: 2.8mm;
+      font-size: 7.4pt;
+      line-height: 1.4;
+      break-inside: avoid;
+    }
+    .question-box strong.qt {
+      display: block;
+      font-size: 6.7pt;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #475569;
+      margin-bottom: 0.9mm;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1: COVER & OVERVIEW ==================== -->
+<section class="cover-page">
+  <div class="cover-hero">
+    <div class="cover-tag">Intern Assignment Brief &middot; GCP Proof of Concept</div>
+    <h1>Python &amp; MySQL on<br>Google Cloud Platform</h1>
+    <p class="subtitle">
+      Deploy the provided basic Python (Flask + PyMySQL) application across three MySQL
+      deployment models on GCP. This brief provides target architectures, MySQL setup SQL,
+      and the non-obvious GCP / Cloud SQL details — OS setup, VM provisioning, and networking
+      configuration are intentionally left for you to figure out.
+    </p>
+    <div class="cover-meta">
+      <div><span class="k">Application</span><span class="v">Python &middot; Flask &middot; PyMySQL</span></div>
+      <div><span class="k">Database</span><span class="v">MySQL 8.0 / Cloud SQL</span></div>
+      <div><span class="k">Cloud Scope</span><span class="v">Compute Engine &middot; Cloud SQL</span></div>
+      <div><span class="k">Target Effort</span><span class="v">3&ndash;5 Hours (3 Labs)</span></div>
+    </div>
+  </div>
+
+  <div class="cover-body">
+    <div>
+      <div class="eyebrow">Three Required Deployments</div>
+      <div class="scenario-cards">
+        <div class="sc-card">
+          <div class="sc-num">Scenario 1</div>
+          <h3>Single VM</h3>
+          <p>Install the Python app and MySQL on the <strong>same GCP VM</strong>, connect locally, and verify end-to-end CRUD persistence.</p>
+        </div>
+        <div class="sc-card s2">
+          <div class="sc-num">Scenario 2</div>
+          <h3>Two VMs (Split Tier)</h3>
+          <p>Run the Python app on one VM and MySQL on a <strong>separate VM</strong>. Restrict database access strictly to the App VM.</p>
+        </div>
+        <div class="sc-card s3">
+          <div class="sc-num">Scenario 3</div>
+          <h3>App VM + Cloud SQL</h3>
+          <p>Run the Python app on a VM backed by managed <strong>Cloud SQL for MySQL</strong> (Private IP or Cloud SQL Auth Proxy).</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cover-note">
+      <strong>Expectations:</strong> Complete all three milestones in a <strong>sandbox GCP project</strong> and document your
+      proof before moving on. Basic Linux administration, Python environment setup, VM creation, and networking rules are
+      deliberately omitted so you practice designing and troubleshooting them yourself.
+    </div>
+
+    <div>
+      <div class="eyebrow">Architecture Comparison Summary</div>
+      <table class="compact">
+        <thead>
+          <tr>
+            <th style="width:18%;">Dimension</th>
+            <th style="width:27%;">Scenario 1: Single VM</th>
+            <th style="width:27%;">Scenario 2: Two VMs</th>
+            <th style="width:28%;">Scenario 3: Cloud SQL</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Topology</strong></td>
+            <td>App + MySQL on 1 VM</td>
+            <td>App VM + Dedicated MySQL VM</td>
+            <td>App VM + Managed Cloud SQL</td>
+          </tr>
+          <tr>
+            <td><strong>App <code>DB_HOST</code></strong></td>
+            <td><code>127.0.0.1</code></td>
+            <td>MySQL VM internal IP</td>
+            <td>Private IP or <code>127.0.0.1</code> (Proxy)</td>
+          </tr>
+          <tr>
+            <td><strong>MySQL User Host</strong></td>
+            <td><code>'poc_user'@'127.0.0.1'</code> &amp; <code>'localhost'</code></td>
+            <td><code>'poc_user'@'&lt;APP_VM_INTERNAL_IP&gt;'</code></td>
+            <td><code>'poc_user'@'%'</code> (VPC / IAM gated)</td>
+          </tr>
+          <tr>
+            <td><strong>Ops Ownership</strong></td>
+            <td>Self-managed OS, DB, backups</td>
+            <td>Self-managed OS, DB, backups</td>
+            <td>Google manages patching, backups, HA</td>
+          </tr>
+          <tr>
+            <td><strong>Scaling</strong></td>
+            <td>Vertical only; shared resources</td>
+            <td>Scale app &amp; DB VMs independently</td>
+            <td>Stateless app tier + managed DB scaling</td>
+          </tr>
+          <tr>
+            <td><strong>Typical Use</strong></td>
+            <td>Quick dev sandbox / demo</td>
+            <td>Custom self-hosted DB control</td>
+            <td><strong>Production default on GCP</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div>
+      <div class="eyebrow">Contents</div>
+      <div class="toc-row">
+        <div><span class="sec">1. Python POC App Reference</span><span class="pg">Page 2</span></div>
+        <div><span class="sec">4. Scenario 2: Two VMs Task Brief</span><span class="pg">Page 5</span></div>
+        <div><span class="sec">2. MySQL Setup Commands (SQL Sheet)</span><span class="pg">Page 3</span></div>
+        <div><span class="sec">5. Scenario 3: Cloud SQL (Advanced)</span><span class="pg">Page 6</span></div>
+        <div><span class="sec">3. Scenario 1: Single VM Task Brief</span><span class="pg">Page 4</span></div>
+        <div><span class="sec">6. Gotchas, Deliverables &amp; Cleanup</span><span class="pg">Page 7</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span><strong>Stack:</strong> <code>Flask</code> &middot; <code>PyMySQL</code> &middot; <code>cryptography</code> &middot; <code>python-dotenv</code> &middot; <code>gunicorn</code></span>
+    <span>Sandbox project only &middot; Clean up resources after review</span>
+  </div>
+</section>
+
+<!-- ==================== PAGE 2: APP OVERVIEW ==================== -->
+<div class="chapter-banner">
+  <div class="ch-kicker">Section 1 &middot; Application Reference</div>
+  <h2>Python POC Application Overview</h2>
+  <p class="ch-sub">Basic Flask + PyMySQL Task Tracker provided for all three GCP deployment scenarios.</p>
+</div>
+
+<h3 class="subhead">1.1 Repository Structure &amp; Environment Configuration (<code>poc/</code>)</h3>
+<p>
+  The app is a self-contained single-table CRUD Task Tracker exposing both a browser UI and JSON API. Its diagnostic
+  banner displays the <strong>App VM hostname</strong> alongside MySQL's live <strong><code>@@hostname</code></strong>,
+  authenticated user, round-trip latency, and TLS cipher — making every screenshot and <code>GET /health</code> call self-verifying.
+</p>
+
+<div class="two-col">
+  <table class="compact" style="margin-top:0;">
+    <thead><tr><th style="width:37%;">Key File</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td><code>app.py</code></td><td>Flask UI + REST API (<code>/health</code>, <code>/api/tasks</code>)</td></tr>
+      <tr><td><code>config.py</code></td><td>Loads settings &amp; DB creds from <code>.env</code></td></tr>
+      <tr><td><code>db.py</code></td><td>PyMySQL queries, TLS config &amp; error hints</td></tr>
+      <tr><td><code>schema.sql</code></td><td>Idempotent <code>tasks</code> table DDL</td></tr>
+      <tr><td><code>scripts/setup_mysql.sql</code></td><td>Complete SQL setup reference</td></tr>
+      <tr><td><code>scripts/init_db.py</code></td><td>Connectivity check (<code>--check</code>) &amp; <code>--seed</code></td></tr>
+      <tr><td><code>requirements.txt</code></td><td>Pure-Python deps (incl. <code>cryptography</code>)</td></tr>
+      <tr><td><code>tests/test_app.py</code></td><td>Optional pytest suite (mocked DB)</td></tr>
+    </tbody>
+  </table>
+
+  <table class="compact" style="margin-top:0;">
+    <thead><tr><th style="width:35%;"><code>.env</code> Key</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><code>SCENARIO_LABEL</code></td><td>Displayed in UI &amp; <code>/health</code> JSON</td></tr>
+      <tr><td><code>APP_HOST</code> / <code>APP_PORT</code></td><td>Defaults: <code>0.0.0.0</code> / <code>5000</code></td></tr>
+      <tr><td><code>DB_HOST</code> / <code>DB_PORT</code></td><td>Target MySQL host (port <code>3306</code>)</td></tr>
+      <tr><td><code>DB_NAME</code> / <code>DB_USER</code></td><td><code>poc_app_db</code> / <code>poc_user</code></td></tr>
+      <tr><td><code>DB_PASSWORD</code></td><td>Single-quote if containing <code>#</code>, <code>$</code>, spaces</td></tr>
+      <tr><td><code>DB_SSL_CA</code></td><td>Optional Cloud SQL <code>server-ca.pem</code> path</td></tr>
+      <tr><td><code>DB_SSL_REQUIRE</code></td><td>Enforce TLS without custom CA if <code>true</code></td></tr>
+      <tr><td><code>SECRET_KEY</code></td><td>Fixed random value for multi-worker WSGI</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h3 class="subhead">1.2 HTTP &amp; REST API Endpoints</h3>
+<table class="compact">
+  <thead>
+    <tr><th style="width:28%;">Method &amp; Path</th><th style="width:17%;">Success / Error</th><th>Behavior</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>GET /</code></td><td><code>200</code> / <code>503</code></td><td>Web dashboard with live connectivity banner, topology check, and CRUD task UI</td></tr>
+    <tr><td><code>GET /health</code></td><td><code>200</code> / <code>503</code></td><td>JSON liveness &amp; DB readiness check (hostnames, user, latency, TLS cipher, hints)</td></tr>
+    <tr><td><code>GET /api/info</code></td><td><code>200</code> / <code>503</code></td><td>Live application and MySQL server metadata JSON</td></tr>
+    <tr><td><code>GET /api/tasks</code></td><td><code>200</code> / <code>400</code></td><td>List stored tasks (optional <code>?status=pending|in_progress|done</code> filter)</td></tr>
+    <tr><td><code>POST /api/tasks</code></td><td><code>201</code> / <code>400</code></td><td>Create task (JSON: <code>title</code>, optional <code>description</code>, <code>status</code>, <code>priority</code>)</td></tr>
+    <tr><td><code>PATCH /api/tasks/&lt;id&gt;</code></td><td><code>200</code> / <code>404</code></td><td>Update task fields in MySQL</td></tr>
+    <tr><td><code>DELETE /api/tasks/&lt;id&gt;</code></td><td><code>200</code> / <code>404</code></td><td>Delete a task row from MySQL</td></tr>
+  </tbody>
+</table>
+
+<h3 class="subhead">1.3 App Execution Contract</h3>
+<pre><span class="cmt"># Run inside your isolated Python environment after populating .env from .env.example:</span>
+python3 scripts/init_db.py --check          <span class="cmt"># Validates DB auth, @@hostname, user &amp; SSL cipher</span>
+python3 app.py                              <span class="cmt"># Quick local test only</span>
+gunicorn -w 2 -b 0.0.0.0:5000 <span class="str">"app:app"</span>     <span class="cmt"># Recommended WSGI server for running on a VM</span></pre>
+
+<div class="callout warn">
+  <strong class="ctitle">MySQL 8 Auth Caveat</strong>
+  MySQL 8.0 / 8.4 default to <code>caching_sha2_password</code>. PyMySQL requires the <code>cryptography</code> package
+  (in <code>requirements.txt</code>) to authenticate over non-TLS connections. Without it, Python fails even when the
+  <code>mysql</code> CLI connects successfully.
+</div>
+
+<div class="callout">
+  <strong class="ctitle">Environment Note</strong>
+  Copy only application source files to your VMs (never upload local virtualenvs or a committed <code>.env</code>).
+  Restart the app process whenever you change <code>.env</code> — variables are loaded once at startup.
+</div>
+
+<!-- ==================== PAGE 3: MYSQL SETUP COMMANDS ==================== -->
+<div class="page-break"></div>
+<div class="chapter-banner">
+  <div class="ch-kicker">Section 2 &middot; Database Setup Reference</div>
+  <h2>MySQL Setup Commands (SQL Cheat Sheet)</h2>
+  <p class="ch-sub">Complete SQL commands to initialize MySQL 8.0 / 8.4 for all three scenarios (matches <code>scripts/setup_mysql.sql</code>).</p>
+</div>
+
+<h3 class="subhead" style="margin-top:0;">2.1 Database, Least-Privilege Users, Grants &amp; Schema</h3>
+<p>
+  Run as MySQL <strong><code>root</code></strong> (or Cloud SQL admin). In <strong>MySQL 8.0+</strong>, <code>CREATE USER</code>
+  and <code>GRANT</code> must be separate statements — the legacy combined syntax was removed.
+</p>
+
+<div class="code-label">SQL &mdash; Run ONLY the User Block Matching Your Active Scenario</div>
+<pre><span class="cmt">-- 1. Create the application database (full UTF-8)</span>
+<span class="kw">CREATE DATABASE IF NOT EXISTS</span> poc_app_db
+    <span class="kw">CHARACTER SET</span> utf8mb4
+    <span class="kw">COLLATE</span> utf8mb4_unicode_ci;
+
+<span class="cmt">-- 2. Create a least-privilege DML user — PICK ONLY ONE SCENARIO BLOCK</span>
+
+<span class="cmt">-- [SCENARIO 1: Single VM — local / loopback only]</span>
+<span class="kw">CREATE USER IF NOT EXISTS</span> <span class="str">'poc_user'@'127.0.0.1'</span> <span class="kw">IDENTIFIED BY</span> <span class="str">'&lt;STRONG_PASSWORD&gt;'</span>;
+<span class="kw">CREATE USER IF NOT EXISTS</span> <span class="str">'poc_user'@'localhost'</span> <span class="kw">IDENTIFIED BY</span> <span class="str">'&lt;STRONG_PASSWORD&gt;'</span>;
+<span class="kw">GRANT SELECT, INSERT, UPDATE, DELETE ON</span> poc_app_db.* <span class="kw">TO</span> <span class="str">'poc_user'@'127.0.0.1'</span>;
+<span class="kw">GRANT SELECT, INSERT, UPDATE, DELETE ON</span> poc_app_db.* <span class="kw">TO</span> <span class="str">'poc_user'@'localhost'</span>;
+
+<span class="cmt">-- [SCENARIO 2: Two VMs — scope strictly to App VM internal IP]</span>
+<span class="kw">CREATE USER IF NOT EXISTS</span> <span class="str">'poc_user'@'&lt;APP_VM_INTERNAL_IP&gt;'</span> <span class="kw">IDENTIFIED BY</span> <span class="str">'&lt;STRONG_PASSWORD&gt;'</span>;
+<span class="kw">GRANT SELECT, INSERT, UPDATE, DELETE ON</span> poc_app_db.* <span class="kw">TO</span> <span class="str">'poc_user'@'&lt;APP_VM_INTERNAL_IP&gt;'</span>;
+
+<span class="cmt">-- [SCENARIO 3: Cloud SQL — only if NOT creating user via `gcloud sql users create`]</span>
+<span class="kw">CREATE USER IF NOT EXISTS</span> <span class="str">'poc_user'@'%'</span> <span class="kw">IDENTIFIED BY</span> <span class="str">'&lt;STRONG_PASSWORD&gt;'</span>;
+<span class="kw">GRANT SELECT, INSERT, UPDATE, DELETE ON</span> poc_app_db.* <span class="kw">TO</span> <span class="str">'poc_user'@'%'</span>;
+
+<span class="kw">FLUSH PRIVILEGES</span>;
+
+<span class="cmt">-- 3. Create the `tasks` table (mirrors poc/schema.sql)</span>
+<span class="kw">USE</span> poc_app_db;
+
+<span class="kw">CREATE TABLE IF NOT EXISTS</span> tasks (
+    id          INT UNSIGNED <span class="kw">NOT NULL AUTO_INCREMENT</span>,
+    title       VARCHAR(120) <span class="kw">NOT NULL</span>,
+    description TEXT <span class="kw">NULL</span>,
+    status      ENUM(<span class="str">'pending'</span>, <span class="str">'in_progress'</span>, <span class="str">'done'</span>) <span class="kw">NOT NULL DEFAULT</span> <span class="str">'pending'</span>,
+    priority    ENUM(<span class="str">'low'</span>, <span class="str">'medium'</span>, <span class="str">'high'</span>) <span class="kw">NOT NULL DEFAULT</span> <span class="str">'medium'</span>,
+    source_host VARCHAR(120) <span class="kw">NULL</span> <span class="kw">COMMENT</span> <span class="str">'App VM hostname that created this task'</span>,
+    created_at  TIMESTAMP <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP <span class="kw">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP <span class="kw">ON UPDATE</span> CURRENT_TIMESTAMP,
+    <span class="kw">PRIMARY KEY</span> (id),
+    <span class="kw">INDEX</span> idx_tasks_status (status),
+    <span class="kw">INDEX</span> idx_tasks_created_at (created_at)
+) ENGINE=InnoDB <span class="kw">DEFAULT CHARSET</span>=utf8mb4 <span class="kw">COLLATE</span>=utf8mb4_unicode_ci;
+
+<span class="cmt">-- 4. Optional sample rows (run once)</span>
+<span class="kw">INSERT INTO</span> tasks (title, description, status, priority, source_host) <span class="kw">VALUES</span>
+  (<span class="str">'Verify MySQL connectivity'</span>, <span class="str">'Confirm Flask reads live server metadata.'</span>, <span class="str">'done'</span>, <span class="str">'high'</span>, <span class="str">'mysql-setup'</span>),
+  (<span class="str">'Test CRUD operations'</span>,      <span class="str">'Create, update, and delete a task.'</span>,          <span class="str">'in_progress'</span>, <span class="str">'medium'</span>, <span class="str">'mysql-setup'</span>),
+  (<span class="str">'Capture POC screenshots'</span>,   <span class="str">'Save dashboard, /health, and SQL output.'</span>,   <span class="str">'pending'</span>, <span class="str">'low'</span>, <span class="str">'mysql-setup'</span>);</pre>
+
+<h3 class="subhead">2.2 Key MySQL Inspection &amp; Audit Queries</h3>
+<pre><span class="cmt">-- Inspect user host bindings, auth plugin, and effective privileges</span>
+<span class="kw">SELECT</span> user, host, plugin <span class="kw">FROM</span> mysql.user <span class="kw">WHERE</span> user = <span class="str">'poc_user'</span>;
+<span class="kw">SHOW GRANTS FOR</span> <span class="str">'poc_user'@'&lt;MATCHING_HOST&gt;'</span>;
+
+<span class="cmt">-- Inspect live server identity, TLS cipher, and stored rows</span>
+<span class="kw">SELECT</span> VERSION(), @@hostname, CURRENT_USER(), DATABASE();
+<span class="kw">SHOW STATUS LIKE</span> <span class="str">'Ssl_cipher'</span>;
+<span class="kw">SELECT</span> id, title, status, priority, source_host, created_at <span class="kw">FROM</span> poc_app_db.tasks;
+
+<span class="cmt">-- Rotate password or clean up user</span>
+<span class="kw">ALTER USER</span> <span class="str">'poc_user'@'&lt;HOST&gt;'</span> <span class="kw">IDENTIFIED BY</span> <span class="str">'&lt;NEW_PASSWORD&gt;'</span>;
+<span class="kw">DROP USER IF EXISTS</span> <span class="str">'poc_user'@'&lt;HOST&gt;'</span>;</pre>
+
+<div class="callout teal">
+  <strong class="ctitle">Least Privilege vs init_db.py</strong>
+  Apply <code>schema.sql</code> as <code>root</code> first, then validate app connectivity with <code>python3 scripts/init_db.py --check</code>.
+  Running <code>init_db.py</code> without <code>--check</code> executes DDL and intentionally fails (<code>ERROR 1142</code>) when <code>poc_user</code> only holds DML grants.
+</div>
+
+<!-- ==================== PAGE 3: SCENARIO 1 ==================== -->
+<div class="page-break"></div>
+<div class="chapter-banner">
+  <div class="ch-kicker">Section 3 &middot; Scenario 1 of 3</div>
+  <h2>Single VM: App &amp; MySQL on the Same GCP VM</h2>
+  <p class="ch-sub">Baseline milestone: co-locate the Flask app and MySQL on one Compute Engine VM with the database kept strictly local.</p>
+</div>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 740 165" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">
+    <defs>
+      <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
+      </marker>
+      <marker id="a1g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+      </marker>
+    </defs>
+    <rect x="18" y="48" width="124" height="68" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="80" y="77" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2942">Browser / API</text>
+    <text x="80" y="94" text-anchor="middle" font-size="8.6" fill="#475569">App HTTP only</text>
+
+    <line x1="142" y1="82" x2="248" y2="82" stroke="#1a73e8" stroke-width="2" marker-end="url(#a1)"/>
+    <text x="195" y="73" text-anchor="middle" font-size="7.8" font-weight="700" fill="#1a73e8">Port 5000</text>
+    <text x="195" y="96" text-anchor="middle" font-size="7.3" fill="#dc2626">No external DB access</text>
+
+    <rect x="252" y="12" width="468" height="140" rx="10" fill="#eef4ff" stroke="#1a73e8" stroke-width="2"/>
+    <text x="270" y="32" font-size="10.2" font-weight="800" fill="#0f2942">GCP Compute Engine VM</text>
+    <text x="704" y="32" text-anchor="end" font-size="8" font-weight="600" fill="#1a73e8">App + DB colocated</text>
+
+    <rect x="274" y="49" width="176" height="80" rx="7" fill="#ffffff" stroke="#1a73e8" stroke-width="1.5"/>
+    <text x="362" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f2942">Python Flask App</text>
+    <text x="362" y="90" text-anchor="middle" font-size="8.3" fill="#475569">poc/ application</text>
+    <text x="362" y="107" text-anchor="middle" font-size="7.8" fill="#1a73e8" font-family="monospace">DB_HOST=127.0.0.1</text>
+
+    <line x1="450" y1="89" x2="520" y2="89" stroke="#0d9488" stroke-width="2" marker-end="url(#a1g)"/>
+    <text x="485" y="79" text-anchor="middle" font-size="7.6" font-weight="700" fill="#0d9488">Local</text>
+    <text x="485" y="103" text-anchor="middle" font-size="7.3" fill="#0f766e">:3306</text>
+
+    <rect x="522" y="49" width="176" height="80" rx="7" fill="#ecfdf5" stroke="#0d9488" stroke-width="1.5"/>
+    <text x="610" y="74" text-anchor="middle" font-size="10.5" font-weight="700" fill="#064e3b">MySQL 8.0 Server</text>
+    <text x="610" y="90" text-anchor="middle" font-size="8.1" fill="#065f46">Local access only</text>
+    <text x="610" y="107" text-anchor="middle" font-size="7.5" fill="#0d9488" font-family="monospace">poc_user@127.0.0.1</text>
+
+    <text x="486" y="143" text-anchor="middle" font-size="7.5" fill="#475569">Expected proof: App VM hostname == MySQL @@hostname</text>
+  </svg>
+  <div class="diagram-caption">Figure 1 &mdash; Target Architecture for Scenario 1 (Colocated App &amp; MySQL on a single VM).</div>
+</div>
+
+<h3 class="subhead">3.1 Assignment Objective</h3>
+<ol>
+  <li>Create a single GCP Compute Engine VM and install both the provided Python app and MySQL 8.0 on it.</li>
+  <li>Run the Scenario 1 SQL setup block (Page 3) so <code>poc_app_db</code>, local-only <code>poc_user</code> accounts, and the <code>tasks</code> table exist.</li>
+  <li>Configure the app via <code>.env</code> using least-privilege credentials (never <code>root</code>), verify with <code>scripts/init_db.py --check</code>, and run the app.</li>
+  <li>Ensure the web app is reachable externally while MySQL stays strictly unreachable from outside the VM.</li>
+</ol>
+
+<div class="req-grid">
+  <div class="req-box">
+    <h4>Constraints</h4>
+    <ul>
+      <li>Use <code>DB_HOST=127.0.0.1</code> and <code>FLASK_DEBUG=false</code>.</li>
+      <li>No MySQL <code>root</code> credentials inside <code>.env</code>.</li>
+      <li>Do not expose port <code>3306</code> externally.</li>
+      <li>Keep the app running cleanly (bonus: survives SSH disconnect).</li>
+    </ul>
+  </div>
+  <div class="req-box">
+    <h4>Required Proof</h4>
+    <ul>
+      <li>Dashboard screenshot showing <code>CONNECTED</code> and <strong>Colocated topology detected</strong>.</li>
+      <li>HTTP <code>200</code> JSON output from <code>GET /health</code>.</li>
+      <li>Create, update, and delete tasks via UI or <code>/api/tasks</code>, then confirm rows directly in MySQL.</li>
+      <li><code>SHOW GRANTS FOR 'poc_user'@'127.0.0.1';</code></li>
+    </ul>
+  </div>
+</div>
+
+<div class="code-label env">.env &mdash; Required Scenario 1 Keys</div>
+<pre>SCENARIO_LABEL=Scenario 1: Single VM (App + MySQL)
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=poc_app_db
+DB_USER=poc_user
+DB_PASSWORD=<span class="str">'&lt;YOUR_STRONG_PASSWORD&gt;'</span>
+FLASK_DEBUG=false</pre>
+
+<div class="question-box">
+  <strong class="qt">Reflection Prompt (Include in Your Summary)</strong>
+  Why is Flask's built-in development server unsuitable beyond quick smoke testing? What operational and failure-domain risks exist when the application and MySQL share a single VM?
+</div>
+
+<!-- ==================== PAGE 4: SCENARIO 2 ==================== -->
+<div class="page-break"></div>
+<div class="chapter-banner sky">
+  <div class="ch-kicker">Section 4 &middot; Scenario 2 of 3</div>
+  <h2>Two VMs: App VM + Dedicated MySQL VM</h2>
+  <p class="ch-sub">Split-tier milestone: isolate the application and database onto separate VMs with strict least-privilege access.</p>
+</div>
+
+<div class="diagram-box">
+  <svg viewBox="0 0 740 174" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">
+    <defs>
+      <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+      </marker>
+      <marker id="a2g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+      </marker>
+    </defs>
+    <rect x="14" y="54" width="108" height="66" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="68" y="81" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f2942">Browser / API</text>
+    <text x="68" y="97" text-anchor="middle" font-size="8.3" fill="#475569">App HTTP only</text>
+    <text x="68" y="111" text-anchor="middle" font-size="7.2" fill="#dc2626">No DB access</text>
+
+    <line x1="122" y1="87" x2="174" y2="87" stroke="#0284c7" stroke-width="2" marker-end="url(#a2)"/>
+
+    <rect x="176" y="12" width="548" height="150" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8" stroke-dasharray="6 3"/>
+    <text x="192" y="29" font-size="9.2" font-weight="800" fill="#075985">GCP Private Network (Same VPC &amp; Region)</text>
+
+    <rect x="196" y="44" width="194" height="102" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <rect x="196" y="44" width="194" height="22" rx="7" fill="#0284c7"/>
+    <text x="293" y="59" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fff">App VM</text>
+    <text x="293" y="82" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">Python Flask App</text>
+    <text x="293" y="99" text-anchor="middle" font-size="7.8" fill="#475569">&lt;APP_VM_INTERNAL_IP&gt;</text>
+    <text x="293" y="116" text-anchor="middle" font-size="7.7" fill="#0284c7" font-family="monospace">DB_HOST=&lt;MYSQL_VM_IP&gt;</text>
+    <text x="293" y="133" text-anchor="middle" font-size="7.2" fill="#64748b">Only app tier faces users</text>
+
+    <line x1="390" y1="95" x2="508" y2="95" stroke="#0d9488" stroke-width="2" marker-end="url(#a2g)"/>
+    <rect x="404" y="66" width="90" height="24" rx="4" fill="#fef3c7" stroke="#d97706" stroke-width="1.1"/>
+    <text x="449" y="77" text-anchor="middle" font-size="6.9" font-weight="800" fill="#92400e">TCP 3306 ONLY</text>
+    <text x="449" y="86" text-anchor="middle" font-size="6.6" fill="#78350f">App VM &rarr; DB VM</text>
+    <text x="449" y="109" text-anchor="middle" font-size="7" fill="#0f766e">Private path</text>
+
+    <rect x="510" y="44" width="194" height="102" rx="8" fill="#ecfdf5" stroke="#0d9488" stroke-width="1.8"/>
+    <rect x="510" y="44" width="194" height="22" rx="7" fill="#0d9488"/>
+    <text x="607" y="59" text-anchor="middle" font-size="9.2" font-weight="700" fill="#fff">MySQL VM</text>
+    <text x="607" y="82" text-anchor="middle" font-size="9.5" font-weight="700" fill="#064e3b">MySQL 8.0 Server</text>
+    <text x="607" y="99" text-anchor="middle" font-size="7.8" fill="#065f46">&lt;MYSQL_VM_INTERNAL_IP&gt;</text>
+    <text x="607" y="116" text-anchor="middle" font-size="7.5" fill="#0d9488" font-family="monospace">poc_user@&lt;APP_VM_IP&gt;</text>
+    <text x="607" y="133" text-anchor="middle" font-size="7.2" fill="#dc2626">Closed to public internet</text>
+  </svg>
+  <div class="diagram-caption">Figure 2 &mdash; Target Architecture for Scenario 2 (App VM communicating privately with Dedicated MySQL VM).</div>
+</div>
+
+<div class="callout danger">
+  <strong class="ctitle">Security Requirement (Mandatory)</strong>
+  MySQL port <code>3306</code> must <strong>never</strong> be reachable from the public internet (<code>0.0.0.0/0</code>), and
+  <code>'poc_user'@'%'</code> is <strong>disallowed</strong> in Scenario 2. Restrict access strictly to the App VM at both the
+  network layer and MySQL grant layer.
+</div>
+
+<h3 class="subhead">4.1 Assignment Objective</h3>
+<ol>
+  <li>Provision two GCP VMs: one dedicated to the Python app and one dedicated to MySQL 8.0.</li>
+  <li>Configure private connectivity so the App VM reaches the DB VM's <strong>internal IP</strong> on port <code>3306</code> — do not route DB traffic over a public IP.</li>
+  <li>Apply the Scenario 2 SQL block (Page 3), replacing <code>&lt;APP_VM_INTERNAL_IP&gt;</code> with the exact internal IP of your App VM.</li>
+  <li>Deploy the app on the App VM, point <code>DB_HOST</code> at the DB VM's internal IP, validate with <code>scripts/init_db.py --check</code>, and run it.</li>
+</ol>
+
+<div class="req-grid">
+  <div class="req-box">
+    <h4>Constraints</h4>
+    <ul>
+      <li>Use private/internal IPs for App &rarr; DB communication.</li>
+      <li>Scope the MySQL user strictly to the App VM's internal IP.</li>
+      <li>DB port <code>3306</code> must be blocked from the public internet.</li>
+      <li>Keep <code>FLASK_DEBUG=false</code> and least-privilege DML grants.</li>
+    </ul>
+  </div>
+  <div class="req-box">
+    <h4>Required Proof</h4>
+    <ul>
+      <li>Dashboard screenshot showing <strong>Separated topology detected</strong> (<code>app_hostname &ne; mysql_hostname</code>).</li>
+      <li>Evidence of your restricted port-<code>3306</code> access rule + proof that public access to <code>3306</code> is blocked.</li>
+      <li><code>SELECT user, host, plugin FROM mysql.user WHERE user = 'poc_user';</code></li>
+      <li>Query on the MySQL VM confirming rows show <code>source_host = &lt;APP_VM_HOSTNAME&gt;</code>.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="code-label env">.env &mdash; Required Scenario 2 Keys (on App VM)</div>
+<pre>SCENARIO_LABEL=Scenario 2: Two VMs (App VM + MySQL VM)
+DB_HOST=&lt;MYSQL_VM_INTERNAL_IP&gt;
+DB_PORT=3306
+DB_NAME=poc_app_db
+DB_USER=poc_user
+DB_PASSWORD=<span class="str">'&lt;YOUR_STRONG_PASSWORD&gt;'</span>
+FLASK_DEBUG=false</pre>
+
+<div class="question-box">
+  <strong class="qt">Reflection Prompt (Include in Your Summary)</strong>
+  In production, why should the MySQL VM not have an external IP at all — and how do you still manage/patch it without one? What breaks in your MySQL user grants if you recreate the App VM or autoscale to multiple App VMs?
+</div>
+
+<!-- ==================== PAGE 5: SCENARIO 3 (CLOUD SQL) ==================== -->
+<div class="page-break"></div>
+<div class="chapter-banner teal">
+  <div class="ch-kicker">Section 5 &middot; Scenario 3 of 3 &middot; Managed Database</div>
+  <h2>App VM + Google Cloud SQL for MySQL</h2>
+  <p class="ch-sub">Advanced GCP patterns: Private Services Access (VPC Peering) and Cloud SQL Auth Proxy v2 (IAM auth + automatic mTLS).</p>
+</div>
+
+<div class="diagram-box" style="padding:1.8mm 2.4mm 1.3mm 2.4mm; margin:1.2mm 0 2mm 0;">
+  <svg viewBox="0 0 740 168" width="84%" style="display:block; margin:0 auto;" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif">
+    <defs>
+      <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+      </marker>
+      <marker id="a3b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#1a73e8"/>
+      </marker>
+    </defs>
+    <rect x="14" y="52" width="96" height="62" rx="8" fill="#ffffff" stroke="#64748b" stroke-width="1.5"/>
+    <text x="62" y="80" text-anchor="middle" font-size="10.2" font-weight="700" fill="#0f2942">Browser</text>
+    <text x="62" y="96" text-anchor="middle" font-size="8.2" fill="#475569">HTTP :5000</text>
+
+    <line x1="110" y1="83" x2="152" y2="83" stroke="#1a73e8" stroke-width="2" marker-end="url(#a3b)"/>
+
+    <rect x="154" y="18" width="212" height="130" rx="8" fill="#eef4ff" stroke="#1a73e8" stroke-width="1.8"/>
+    <rect x="154" y="18" width="212" height="22" rx="7" fill="#1a73e8"/>
+    <text x="260" y="33" text-anchor="middle" font-size="8.9" font-weight="700" fill="#fff">App VM</text>
+
+    <rect x="168" y="48" width="184" height="44" rx="6" fill="#ffffff" stroke="#1a73e8" stroke-width="1.2"/>
+    <text x="260" y="66" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">Python Flask App</text>
+    <text x="260" y="81" text-anchor="middle" font-size="7.2" fill="#475569">Opt A: Private IP &nbsp;|&nbsp; Opt B: 127.0.0.1</text>
+
+    <rect x="168" y="100" width="184" height="36" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="1.1" stroke-dasharray="3 2"/>
+    <text x="260" y="115" text-anchor="middle" font-size="7.4" font-weight="700" fill="#92400e">Optional (Option B)</text>
+    <text x="260" y="128" text-anchor="middle" font-size="7.1" fill="#78350f">Cloud SQL Auth Proxy v2 (IAM + mTLS)</text>
+
+    <line x1="366" y1="70" x2="478" y2="70" stroke="#0d9488" stroke-width="2" marker-end="url(#a3)"/>
+    <text x="422" y="61" text-anchor="middle" font-size="7.1" font-weight="700" fill="#0f766e">Opt A: VPC Peering</text>
+    <text x="422" y="82" text-anchor="middle" font-size="6.7" fill="#0f766e">Private Services Access</text>
+
+    <line x1="366" y1="118" x2="478" y2="118" stroke="#d97706" stroke-width="1.8" stroke-dasharray="4 2" marker-end="url(#a3)"/>
+    <text x="422" y="111" text-anchor="middle" font-size="6.9" font-weight="700" fill="#92400e">Opt B: IAM Tunnel</text>
+    <text x="422" y="129" text-anchor="middle" font-size="6.6" fill="#78350f">roles/cloudsql.client</text>
+
+    <rect x="480" y="14" width="246" height="140" rx="10" fill="#ecfdf5" stroke="#0d9488" stroke-width="2"/>
+    <rect x="480" y="14" width="246" height="24" rx="9" fill="#0d9488"/>
+    <text x="603" y="30" text-anchor="middle" font-size="9.2" font-weight="800" fill="#fff">Cloud SQL for MySQL 8.0</text>
+    <text x="603" y="53" text-anchor="middle" font-size="9.3" font-weight="700" fill="#064e3b">poc-mysql-cs (db-f1-micro, zonal)</text>
+    <text x="603" y="68" text-anchor="middle" font-size="7.5" fill="#0d9488" font-family="monospace">DB: poc_app_db.tasks</text>
+
+    <rect x="498" y="80" width="210" height="60" rx="6" fill="#ffffff" stroke="#99f6e4" stroke-width="1.2"/>
+    <text x="603" y="96" text-anchor="middle" font-size="7.4" font-weight="700" fill="#0f766e">Managed by Google Cloud</text>
+    <text x="603" y="109" text-anchor="middle" font-size="7.1" fill="#334155">&bull; Automated backups, patching &amp; PITR</text>
+    <text x="603" y="121" text-anchor="middle" font-size="7.1" fill="#334155">&bull; Encryption at rest + optional TLS</text>
+    <text x="603" y="133" text-anchor="middle" font-size="7.1" fill="#334155">&bull; Toggleable HA / Read Replicas</text>
+  </svg>
+  <div class="diagram-caption">Figure 3 &mdash; Target Architecture for Scenario 3: Choose Option A (Private IP) or Option B (Auth Proxy v2).</div>
+</div>
+
+<h3 class="subhead" style="margin-top:2.4mm;">5.1 Option A (Recommended): Private IP via Private Services Access</h3>
+<p>Private IP Cloud SQL instances require a one-time <strong>VPC Peering</strong> connection between your VPC and Google's <code>servicenetworking.googleapis.com</code>. Keep the Cloud SQL instance in the <strong>same region</strong> as your App VM; <code>db-f1-micro</code> + <code>zonal</code> minimizes POC cost.</p>
+
+<div class="code-label gcp">Cloud Shell &mdash; Advanced Cloud SQL Setup</div>
+<pre>gcloud services enable sqladmin.googleapis.com servicenetworking.googleapis.com
+
+<span class="cmt"># 1. Reserve an internal /16 range &amp; peer with Service Networking (one-time per VPC)</span>
+gcloud compute addresses create google-managed-services-default \
+  --global --purpose=VPC_PEERING --prefix-length=16 --network=default
+
+gcloud services vpc-peerings connect \
+  --service=servicenetworking.googleapis.com \
+  --ranges=google-managed-services-default --network=default
+
+<span class="cmt"># 2. Create private-only MySQL 8.0 instance (omit --edition if rejected on older gcloud SDKs)</span>
+gcloud sql instances create poc-mysql-cs \
+  --database-version=MYSQL_8_0 --edition=ENTERPRISE --tier=db-f1-micro \
+  --availability-type=zonal --region=<span class="str">"$REGION"</span> \
+  --network=projects/<span class="str">"$PROJECT_ID"</span>/global/networks/default --no-assign-ip \
+  --storage-type=SSD --storage-size=10GB --root-password=<span class="str">"$ROOT_PASSWORD"</span>
+
+<span class="cmt"># 3. Fetch PRIVATE IP &amp; connectionName; create database and user</span>
+gcloud sql instances describe poc-mysql-cs --format=<span class="str">"table(connectionName, ipAddresses.type, ipAddresses.ipAddress)"</span>
+gcloud sql databases create poc_app_db --instance=poc-mysql-cs --charset=utf8mb4 --collation=utf8mb4_unicode_ci
+gcloud sql users create poc_user --instance=poc-mysql-cs --host=<span class="str">'%'</span> --password=<span class="str">"$DB_PASSWORD"</span></pre>
+
+<div class="callout warn">
+  <strong class="ctitle">Cloud SQL Privilege Nuance</strong>
+  Users created via <code>gcloud sql users create</code> get broad default privileges. For strict least privilege, apply
+  <code>schema.sql</code> as <code>root</code>, then run <code>REVOKE ALL PRIVILEGES ON *.* FROM 'poc_user'@'%';</code> and grant
+  only DML on <code>poc_app_db.*</code>. Note that Cloud SQL <code>root</code> intentionally lacks <code>SUPER</code> privilege.
+</div>
+
+<h3 class="subhead" style="margin-top:2.4mm;">5.2 Option B: Cloud SQL Auth Proxy v2 (IAM Auth + Automatic mTLS)</h3>
+<p>Eliminates IP allowlists and manual TLS certificate rotation. Requires <strong>both</strong> IAM role <code>roles/cloudsql.client</code> on the VM's service account <strong>and</strong> sufficient OAuth access scope (<code>--scopes=cloud-platform</code> on the VM).</p>
+
+<div class="code-label gcp">IAM Binding &amp; Auth Proxy v2 Invocation</div>
+<pre>VM_SA=$(gcloud compute instances describe &lt;APP_VM&gt; --zone=<span class="str">"$ZONE"</span> --format=<span class="str">'get(serviceAccounts[0].email)'</span>)
+gcloud projects add-iam-policy-binding <span class="str">"$PROJECT_ID"</span> \
+  --member=<span class="str">"serviceAccount:$VM_SA"</span> --role=<span class="str">"roles/cloudsql.client"</span>
+
+<span class="cmt"># On App VM (add --private-ip if instance has no Public IP); set DB_HOST=127.0.0.1 in .env</span>
+./cloud-sql-proxy <span class="str">"&lt;PROJECT_ID&gt;:&lt;REGION&gt;:poc-mysql-cs"</span> --port=3306</pre>
+
+<h3 class="subhead" style="margin-top:2.4mm;">5.3 Cloud SQL Connectivity Trade-offs &amp; Optional TLS</h3>
+<table class="compact">
+  <thead>
+    <tr><th style="width:24%;">Method</th><th style="width:23%;">Path</th><th style="width:26%;">Auth &amp; Encryption</th><th style="width:27%;">When to Use</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Private IP (Opt A)</strong></td><td>VPC Peering</td><td>Optional <code>DB_SSL_CA</code> (<code>server-ca.pem</code>)</td><td>Best default inside GCP VPC</td></tr>
+    <tr><td><strong>Auth Proxy v2 (Opt B)</strong></td><td>Tunnel to <code>:3307</code></td><td>Automatic mTLS + IAM role</td><td>Zero-trust / dynamic client IPs</td></tr>
+    <tr><td><strong>Authorized Networks</strong></td><td>Public IP allowlist</td><td>Enforce TLS manually</td><td>Avoid for VMs; quick tests only</td></tr>
+  </tbody>
+</table>
+<p style="font-size:7.2pt; color:#475569;">
+  <strong>TLS verification (Option A):</strong> Download <code>server-ca.pem</code> from Cloud SQL &rarr; <em>Connections &rarr; Security</em>, configure <code>DB_SSL_CA</code> in <code>.env</code>, and verify the dashboard reports an active TLS cipher.
+</p>
+
+<!-- ==================== PAGE 6: GOTCHAS, DELIVERABLES & CLEANUP ==================== -->
+<div class="page-break"></div>
+<div class="chapter-banner">
+  <div class="ch-kicker">Section 6 &middot; Review, Gotchas &amp; Cost Control</div>
+  <h2>Advanced Gotchas, Deliverables &amp; Cleanup</h2>
+  <p class="ch-sub">Non-obvious pitfalls specific to MySQL 8 and Cloud SQL, required proof artifacts, and billing safety.</p>
+</div>
+
+<h3 class="subhead">6.1 Non-Obvious Gotchas</h3>
+<table class="compact">
+  <thead>
+    <tr><th style="width:29%;">Pitfall / Error</th><th style="width:32%;">Root Cause</th><th style="width:39%;">Resolution</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong><code>ERROR 1064</code> on <code>GRANT ... IDENTIFIED BY</code></strong></td>
+      <td>Combined user creation + grant syntax was removed in MySQL 8.0+.</td>
+      <td>Run <code>CREATE USER</code> and <code>GRANT</code> separately (Page 3).</td>
+    </tr>
+    <tr>
+      <td><strong><code>cryptography</code> package required</strong></td>
+      <td>MySQL 8.0/8.4 uses <code>caching_sha2_password</code> over non-TLS links.</td>
+      <td>Install from <code>requirements.txt</code> in the exact Python env running the app.</td>
+    </tr>
+    <tr>
+      <td><strong><code>ERROR 1142</code> running <code>init_db.py</code></strong></td>
+      <td>App user has DML-only grants and cannot execute <code>CREATE TABLE</code>.</td>
+      <td>Apply <code>schema.sql</code> as <code>root</code> first; then run <code>init_db.py --check</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Cloud SQL Auth Proxy <code>403</code></strong></td>
+      <td>Missing <code>roles/cloudsql.client</code>, narrow VM OAuth scope, or API disabled.</td>
+      <td>Enable <code>sqladmin.googleapis.com</code>, bind IAM role, and use <code>--scopes=cloud-platform</code>.</td>
+    </tr>
+    <tr>
+      <td><strong>Cloud SQL user too permissive</strong></td>
+      <td><code>gcloud sql users create</code> grants broad default privileges.</td>
+      <td>Connect as <code>root</code> and tighten grants to DML on <code>poc_app_db.*</code>.</td>
+    </tr>
+    <tr>
+      <td><strong><code>DB_PASSWORD</code> parsing bugs</strong></td>
+      <td><code>python-dotenv</code> treats unquoted <code>#</code> as an inline comment.</td>
+      <td>Single-quote passwords in <code>.env</code>; restart app after edits.</td>
+    </tr>
+    <tr>
+      <td><strong>Flash cookie mismatch</strong></td>
+      <td>Unset <code>SECRET_KEY</code> creates a different key per WSGI worker.</td>
+      <td>Set one fixed random <code>SECRET_KEY</code> in <code>.env</code>.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="subhead">6.2 Required Intern Deliverables</h3>
+<table class="compact">
+  <thead>
+    <tr><th style="width:19%;">Milestone</th><th style="width:59%;">Required Proof Artifacts</th><th style="width:10%;">Done</th><th style="width:12%;">Review</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Scenario 1</strong><br>Single VM</td>
+      <td>
+        <span class="check"></span>Dashboard screenshot (<code>CONNECTED</code>, same App &amp; MySQL hostname)<br>
+        <span class="check"></span><code>GET /health</code> JSON (HTTP 200) + <code>tasks</code> rows queried from MySQL<br>
+        <span class="check"></span><code>SHOW GRANTS FOR 'poc_user'@'127.0.0.1';</code>
+      </td>
+      <td><span class="check"></span></td>
+      <td>________</td>
+    </tr>
+    <tr>
+      <td><strong>Scenario 2</strong><br>Two VMs</td>
+      <td>
+        <span class="check"></span>Dashboard screenshot (App hostname &ne; MySQL <code>@@hostname</code>)<br>
+        <span class="check"></span>Evidence of restricted port-<code>3306</code> access + negative public-access check<br>
+        <span class="check"></span><code>SELECT user, host, plugin FROM mysql.user</code> + rows showing <code>source_host</code>
+      </td>
+      <td><span class="check"></span></td>
+      <td>________</td>
+    </tr>
+    <tr>
+      <td><strong>Scenario 3</strong><br>Cloud SQL</td>
+      <td>
+        <span class="check"></span>Dashboard screenshot connected to Cloud SQL (incl. TLS cipher if enabled)<br>
+        <span class="check"></span>Cloud SQL instance summary noting Option A vs Option B<br>
+        <span class="check"></span><code>GET /health</code> JSON + persisted <code>tasks</code> rows
+      </td>
+      <td><span class="check"></span></td>
+      <td>________</td>
+    </tr>
+    <tr>
+      <td><strong>Comparison Memo</strong><br>(&frac12;&ndash;1 Page)</td>
+      <td>
+        <span class="check"></span>Compare all 3 topologies (effort, security, backups/HA, scaling, rough cost).<br>
+        <span class="check"></span>Answers to the Reflection Prompts (Pages 4 &amp; 5) + production recommendation.<br>
+        <span class="check"></span>Two non-trivial issues you encountered and how you solved them.
+      </td>
+      <td><span class="check"></span></td>
+      <td>________</td>
+    </tr>
+    <tr>
+      <td><strong>Cleanup Proof</strong></td>
+      <td>
+        <span class="check"></span>Confirmation that zero POC VMs, Cloud SQL instances, or firewall rules remain.
+      </td>
+      <td><span class="check"></span></td>
+      <td>________</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 class="subhead">6.3 Optional Stretch Goals</h3>
+<ul>
+  <li><strong>TLS on Cloud SQL (Option A):</strong> Configure <code>DB_SSL_CA</code> and confirm an active TLS cipher in <code>/health</code>.</li>
+  <li><strong>Production Serving:</strong> Run the app (and Auth Proxy, if used) persistently behind a reverse proxy on standard HTTP/HTTPS ports.</li>
+  <li><strong>Backup &amp; Restore Drill:</strong> Run a logical backup/restore on Scenario 2 and contrast it with Cloud SQL on-demand backups.</li>
+  <li><strong>Secret Manager:</strong> Load <code>DB_PASSWORD</code> from GCP Secret Manager instead of storing plaintext in <code>.env</code>.</li>
+</ul>
+
+<div class="callout danger" style="margin-top:4mm;">
+  <strong class="ctitle">Mandatory Cost Control &amp; Cleanup</strong>
+  Compute Engine VMs and <strong>especially Cloud SQL instances</strong> accrue hourly charges even while idle.
+  Once your mentor approves all saved proof artifacts, permanently delete:
+  <ul style="margin:1.2mm 0 0 0;">
+    <li>All Compute Engine VMs created for Scenarios 1, 2, and 3 (including boot disks).</li>
+    <li>The Cloud SQL instance (<code>poc-mysql-cs</code>) — deletion is irreversible once backups are removed.</li>
+    <li>Any custom POC firewall rules (and unused static IPs or VPC peering allocations if unshared).</li>
+  </ul>
+</div>
+
+<p style="margin-top:6mm; text-align:center; font-size:7.2pt; color:#64748b; border-top:1px solid #d8e1ec; padding-top:2.5mm;">
+  <strong>GCP + MySQL POC &mdash; Intern Assignment Brief</strong> &middot; Paired with <code>app.py</code>, <code>schema.sql</code>, <code>scripts/setup_mysql.sql</code>, and <code>scripts/init_db.py</code>.
+  <br>Version 2.0 &middot; Never commit <code>.env</code>, passwords, or TLS private keys to Git.
+</p>
+
+</body>
+</html>

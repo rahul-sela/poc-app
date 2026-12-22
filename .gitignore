@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Environment & secrets
+.env
+*.pem
+server-ca.pem
+client-cert.pem
+client-key.pem
+
+# OS
+.DS_Store
+.pdf
